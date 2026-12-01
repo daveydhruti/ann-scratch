@@ -1,0 +1,87 @@
+\documentclass{article}
+\usepackage{tikz}
+
+\newcommand{\NeuralNetwork}[2][1]{%
+  \begin{tikzpicture}[
+    scale=#1,
+    transform shape,
+    neuron/.style={draw, circle, minimum size=8mm, inner sep=0pt},
+    >=latex
+  ]
+    % Count layers and find the largest layer.
+    \def\nnmax{0}
+    \foreach \size [count=\layer] in {#2} {
+      \xdef\nnlayers{\layer}
+      \pgfmathparse{max(\nnmax,\size)}
+      \xdef\nnmax{\pgfmathresult}
+    }
+
+    % Draw neurons and save each layer's size.
+    \foreach \size [count=\layer] in {#2} {
+      \expandafter\xdef\csname nnsize\layer\endcsname{\size}
+      \pgfmathtruncatemacro{\lastneuron}{\size}
+      \pgfmathsetmacro{\x}{2.5*(\layer-1)}
+
+      \foreach \neuron in {1,...,\lastneuron} {
+        \pgfmathsetmacro{\y}{(\size-1)/2-(\neuron-1)}
+        \node[neuron] (nn-\layer-\neuron) at (\x,\y) {};
+      }
+
+      \pgfmathsetmacro{\labely}{(\nnmax-1)/2}
+      \node[above=4mm, align=center] at (\x,\labely) {%
+        \ifnum\layer=1
+          Input\\Layer%
+        \else
+          \ifnum\layer=\nnlayers
+            Output\\Layer%
+          \else
+            Hidden\\Layer \number\numexpr\layer-1\relax
+          \fi
+        \fi
+      };
+    }
+
+    % Connect each layer to the next.
+    \pgfmathtruncatemacro{\lastlayer}{\nnlayers-1}
+    \foreach \currentlayer in {1,...,\lastlayer} {
+      \pgfmathtruncatemacro{\nextlayer}{\currentlayer+1}
+      \edef\currentsize{\csname nnsize\currentlayer\endcsname}
+      \edef\nextsize{\csname nnsize\nextlayer\endcsname}
+      \pgfmathtruncatemacro{\currentlast}{\currentsize}
+      \pgfmathtruncatemacro{\nextlast}{\nextsize}
+
+      \foreach \i in {1,...,\currentlast} {
+        \foreach \j in {1,...,\nextlast} {
+          \draw[->] (nn-\currentlayer-\i) -- (nn-\nextlayer-\j);
+        }
+      }
+    }
+  \end{tikzpicture}%
+}
+
+\title{Artificial Neural Networks}
+\author{Dhruti Davey}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+In this project we make an Artificial Neural Network (ANN) from scratch in python using NumPy. Section \ref{sec:background} covers the theory on ANNs required for the implementation. Section \ref{sec:implementation} covers the details on the code for the project. 
+
+
+\section{Background}
+\label{sec:background}
+An Artificial Neural Network (ANN) is a sequence of layers. Each layer takes an input from the previous layer, applies a weighted sum (adds the bias), and passes the result through a non-linear activation function.
+
+\subsection{Parameters and Shape}
+The input layer has the same number of neurons as the number of features in our dataset. The input feature vector is denoted by \(\mathbf{x} = [x_1, x_2, \ldots, x_n]^\top\), where \(n\) is the number of features. 
+
+\begin{center}
+  \NeuralNetwork[0.9]{2,3,3,2}
+\end{center}
+
+\section{Implementation}
+\label{sec:implementation}
+
+\end{document}
+
