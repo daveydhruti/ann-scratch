@@ -11,6 +11,9 @@ class Network():
         return x
 
     def intialize_layers(self, layer_sizes: list[int], activation_function: list[str]) -> list[Layer]:
+        if len(layer_sizes) != len(activation_function) + 1:
+            raise ValueError(f'Expected one fewer activation function than total number of layer.') 
+        
         layers = []
 
         prev = layer_sizes[0]
