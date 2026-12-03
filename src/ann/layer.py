@@ -7,8 +7,9 @@ class Layer():
         self.biases = np.random.randn(1, output_size)
         self.activation = get_activation(activation_function)
 
-    def forward(self, input):
-        pass
+    def forward(self, inputs):
+        z = inputs @ self.weights + self.biases
+        return self.activation.evaluate(z)
 
     def backward(self):
         pass
