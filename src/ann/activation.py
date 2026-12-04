@@ -1,11 +1,13 @@
 import numpy as np
 
-class Activation():
+
+class Activation:
     def evaluate(self, x):
         raise NotImplementedError
 
     def derivative(self, x):
         raise NotImplementedError
+
 
 class Sigmoid(Activation):
     def evaluate(self, x):
@@ -17,6 +19,7 @@ class Sigmoid(Activation):
         f = self.evaluate(x)
         return f * (1 - f)
 
+
 class Tanh(Activation):
     def evaluate(self, x):
         return np.tanh(x)
@@ -25,6 +28,7 @@ class Tanh(Activation):
         y = np.tanh(x)
         return 1 - y**2
 
+
 class ReLU(Activation):
     def evaluate(self, x):
         return np.maximum(0, x)
@@ -32,11 +36,13 @@ class ReLU(Activation):
     def derivative(self, x):
         return (x > 0).astype(float)
 
+
 ACTIVATIONS = {
     "relu": ReLU,
     "sigmoid": Sigmoid,
     "tanh": Tanh,
 }
+
 
 def get_activation(name):
     name = name.strip().lower()

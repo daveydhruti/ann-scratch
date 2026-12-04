@@ -2,7 +2,9 @@ import numpy as np
 import pandas as pd
 from sklearn.datasets import load_iris
 from .network import Network
+
 np.random.seed(67)
+
 
 def example_1() -> None:
 
@@ -21,6 +23,7 @@ def example_1() -> None:
     activation_functions = ["ReLU", "Tanh", "ReLU"]
 
     ann = Network(layer_sizes, activation_functions)
+
 
 def main() -> None:
     example_1()
