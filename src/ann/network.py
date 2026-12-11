@@ -11,6 +11,13 @@ class Network:
             x = layer.forward(x)
         return x
 
+    def backward(self, dA, learning_rate):
+        for layer in reversed(self.layers):
+            dA = layer.backward(dA)
+
+        for layer in self.layers:
+            layer.update_parameters(learning_rate)
+
     def intialize_layers(
         self, layer_sizes: list[int], activation_function: list[str]
     ) -> list[Layer]:

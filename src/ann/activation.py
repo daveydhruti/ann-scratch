@@ -8,6 +8,9 @@ class Activation:
     def derivative(self, x):
         raise NotImplementedError
 
+    def backward(self, x, dA):
+        return dA * self.derivative(x)
+
 
 class Sigmoid(Activation):
     def evaluate(self, x):
@@ -46,13 +49,18 @@ class Softmax(Activation):
         exp_x = np.exp(shifted)
         return exp_x / np.sum(exp_x, axis=-1, keepdims=True)
 
-    def derivative(self, x):
+    def derivative(self, x):  # unused
         probabilities = self.evaluate(x)  # (batch_size, num_classes)
         identity = np.eye(x.shape[-1])  # (num_classes, num_classes)
 
         return probabilities[..., :, None] * (
             identity - probabilities[..., None, :]
         )  # (batch_size, num_classes, num_classes)
+
+    def backward(self, x, dA):
+        # Vector-Jacobian product
+        p = self.evaluate(x)
+        return p * (dA - np.sum(dA * p, axis=-1, keepdims=True))
 
 
 ACTIVATIONS = {
