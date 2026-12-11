@@ -37,10 +37,29 @@ class ReLU(Activation):
         return (x > 0).astype(float)
 
 
+class Softmax(Activation):
+    def evaluate(self, x):
+        # Apply softmax across the classes (i.e. the last axis).
+        shifted = x - np.max(
+            x, axis=-1, keepdims=True
+        )  # subtract row's maximum to avoid overflow
+        exp_x = np.exp(shifted)
+        return exp_x / np.sum(exp_x, axis=-1, keepdims=True)
+
+    def derivative(self, x):
+        probabilities = self.evaluate(x)  # (batch_size, num_classes)
+        identity = np.eye(x.shape[-1])  # (num_classes, num_classes)
+
+        return probabilities[..., :, None] * (
+            identity - probabilities[..., None, :]
+        )  # (batch_size, num_classes, num_classes)
+
+
 ACTIVATIONS = {
     "relu": ReLU,
     "sigmoid": Sigmoid,
     "tanh": Tanh,
+    "softmax": Softmax,
 }
 
 
