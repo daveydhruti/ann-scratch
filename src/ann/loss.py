@@ -14,32 +14,41 @@ class Loss:
 
 class MeanSquareError(Loss):
     def evaluate(self, y, t):
-        return 0.5 * (y - t) ** 2
+        per_element = 0.5 * (y - t) ** 2
+        per_example = per_element.reshape(y.shape[0], -1).sum(axis=1)
+        return per_example.mean()
 
     def derivative(self, y, t):
-        return y - t
+        batch_size = y.shape[0]
+        return (y - t) / batch_size
 
 
 class BinaryCrossEntropy(Loss):
     def evaluate(self, y, t):
         y = np.clip(y, _EPSILON, 1.0 - _EPSILON)
-        return -t * np.log(y) - (1.0 - t) * np.log(1.0 - y)
+        per_element = -t * np.log(y) - (1.0 - t) * np.log(1.0 - y)
+        per_example = per_element.reshape(y.shape[0], -1).sum(axis=1)
+        return per_example.mean()
 
     def derivative(self, y, t):
         y = np.clip(y, _EPSILON, 1.0 - _EPSILON)
-        return (y - t) / (y * (1.0 - y))
+        batch_size = y.shape[0]
+        return (y - t) / (y * (1.0 - y) * batch_size)
 
 
 class CategoricalCrossEntropy(Loss):
     def evaluate(self, y, t):
         # y: softmax probabilities; t: one-hot targets
+        # y and t shape: (batch_size, num_classes)
         y = np.clip(y, _EPSILON, 1.0)
-        return -t * np.log(y)
+        per_example = -np.sum(t * np.log(y), axis=1)
+        return per_example.mean()
 
     def derivative(self, y, t):
         # Derivative with respect to the probabilities y
         y = np.clip(y, _EPSILON, 1.0)
-        return -t / y
+        batch_size = y.shape[0]
+        return -t / (y * batch_size)
 
 
 LOSS_FUNCTIONS = {
